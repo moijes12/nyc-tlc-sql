@@ -8,7 +8,6 @@ DB_HOST="db"
 DB_PORT="5432"
 DB_NAME="postgres"
 DB_USER="postgres"
-PGPASSWORD="postgres"
 
 PARQUET_FILE="data/yellow_tripdata_2026-09.parquet"
 CSV_FILE="data/yellow_tripdata_2026-09.csv"
