@@ -41,6 +41,7 @@ memory D .q
 ```
 
 ## Schema
+See [Schema](docs/er-diagram.md)
 
 ## Data-quality notes
 
