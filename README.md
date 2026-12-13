@@ -43,6 +43,11 @@ memory D .q
 ## Schema
 See [Schema](docs/er-diagram.md)
 
+## Go Utility: Borough Zone Mapper Tool
+As part of this week's project, I wrote a simple utility called the `boroughzonemapper` using `go`. The purpose of this tool was to read the Taxi Zone Lookup csv and print a count of zones against their boroughs. The steps to build and run this utility are available in the [README](GO/boroughzonemapper/README.md)
+
+### How
+
 ## Data-quality notes
 
 ## Queries
