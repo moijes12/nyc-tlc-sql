@@ -33,3 +33,6 @@ data/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Rust
+target/
