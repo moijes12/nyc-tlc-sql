@@ -1,60 +1,57 @@
 ```mermaid
 erDiagram
-    DIM_VENDOR ||--o{ FACT_YELLOW_TRIP : "operates_tpep (1:N)"
-    DIM_RATE_CODE |o--o{ FACT_YELLOW_TRIP : "classifies_rate (0..1:N)"
-    DIM_PAYMENT_TYPE ||--o{ FACT_YELLOW_TRIP : "settles_fare (1:N)"
-    DIM_TAXI_ZONE ||--o{ FACT_YELLOW_TRIP : "pickup_zone (1:N)"
-    DIM_TAXI_ZONE ||--o{ FACT_YELLOW_TRIP : "dropoff_zone (1:N)"
-    FACT_YELLOW_TRIP ||..o{ ETL_TRIP_QUARANTINE : "rejected_during_load"
-
-    FACT_YELLOW_TRIP {
-        bigint trip_id PK "Surrogate PK"
-        smallint vendor_id FK "NOT NULL"
-        smallint rate_code_id FK "NULL (partial participation)"
-        smallint pickup_location_id FK "NOT NULL"
-        smallint dropoff_location_id FK "NOT NULL"
-        smallint payment_type_id FK "NOT NULL"
-        timestamptz tpep_pickup_datetime "NOT NULL"
-        timestamptz tpep_dropoff_datetime "NOT NULL"
-        smallint passenger_count "NULL (0..9)"
-        numeric_8_2 trip_distance "NOT NULL (>= 0)"
-        boolean store_and_fwd_flag "NULL"
-        varchar_32 request_source "NULL"
-        numeric_10_2 fare_amount "NOT NULL"
-        numeric_10_2 extra "NOT NULL"
-        numeric_10_2 mta_tax "NOT NULL"
-        numeric_10_2 tip_amount "NOT NULL"
-        numeric_10_2 tolls_amount "NOT NULL"
-        numeric_10_2 improvement_surcharge "NOT NULL"
-        numeric_10_2 congestion_surcharge "NULL"
-        numeric_10_2 airport_fee "NULL"
-        numeric_10_2 cbd_congestion_fee "NULL"
-        numeric_10_2 total_amount "NOT NULL"
+    TaxiZone {
+      smallint locationId PK
+      varchar_50 borough
+      varchar_100 zone
+      varchar_50 serviceZone
     }
 
-    DIM_TAXI_ZONE {
-        smallint location_id PK "1..265"
-        varchar_32 borough "NOT NULL"
-        varchar_64 zone_name "NOT NULL"
-        varchar_32 service_zone "NOT NULL"
+    Vendor {
+      smallint  id PK
+      varchar_100 name "NOT NULL"
     }
 
-    DIM_VENDOR {
-        smallint vendor_id PK
-        varchar_100 vendor_name "NOT NULL"
+    RateCode {
+      smallint id PK
+      varchar_100 name
     }
 
-    DIM_RATE_CODE {
-        smallint rate_code_id PK
-        varchar_64 rate_code_desc "NOT NULL"
+    RequestSource {
+      varchar_50 id PK
+      varchar_100 name
     }
 
-    DIM_PAYMENT_TYPE {
-        smallint payment_type_id PK
-        varchar_64 payment_type_desc "NOT NULL"
+    PaymentType {
+      smallint id PK
+      varchar_50 name
     }
 
-    ETL_TRIP_QUARANTINE {
+    Trip {
+      int id PK
+      timestamp pickup_time "NOT NULL"
+      timestamp dropoff_time "NOT NULL"
+      smallint passenger_count "min: 1"
+      smallint distance "min: 0"
+      smallint ratecode FK "references RateCode(id)"
+      char(1) store_and_fwd_flag "Y or N (default: N)"
+      smallint pickup_location FK "references TaxiZone(id)"
+      smallint drop_location FK "references TaxiZone(id)"
+      smallint payment FK "references PaymentType(id)"
+      decimal fare_amount "DECIMAL(10,2)"
+      decimal extra "DECIMAL(10,2)"
+      decimal mta_tax "DECIMAL(10,2)"
+      decimal tip_amount "DECIMAL(10,2)"
+      decimal tolls_amount "DECIMAL(10,2)"
+      decimal improvement_surcharge "DECIMAL(10,2)"
+      decimal total_amount "DECIMAL(10,2)"
+      decimal congestion_surcharge "DECIMAL(10,2)"
+      decimal airport_fee "DECIMAL(10,2)"
+      decimal cbd_congestion_fee "DECIMAL(10,2)"
+      varchar_50 request_source FK "references RequestSource(id)"
+    }
+
+    TripQuarantine {
         bigint quarantine_id PK "Surrogate PK"
         varchar_128 source_file "NOT NULL"
         bigint source_row_num "NOT NULL"
@@ -62,4 +59,12 @@ erDiagram
         jsonb raw_payload "NOT NULL"
         timestamptz ingested_at "NOT NULL"
     }
+
+    Vendor ||--o{ Trip : "operates (1: N)"
+    TaxiZone ||--o{ Trip: "pickup (1: N)"
+    TaxiZone ||--o{ Trip: "drop (1: N)"
+    RateCode ||--o{ Trip: "set rate (1: N)"
+    PaymentType ||--o{ Trip: "settle payment (1: N)"
+    RequestSource ||--o{ Trip: "settle payment (1: N)"
+    Trip ||..o{ TripQuarantine : "rejected_during_load"
 ```
